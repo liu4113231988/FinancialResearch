@@ -47,7 +47,7 @@ uv run --locked market-research --port 8877
 
 ```powershell
 docker build -t market-research:local .
-docker run -d --init --name market-research -p 127.0.0.1:8877:8877 -v market-research-data:/data market-research:local
+docker run -d --init --restart=always --name market-research -p 8877:8877 -v /market-research/data:/data market-research:1.0
 ```
 
 访问 `http://127.0.0.1:8877/`。镜像使用 Python 3.14，通过 `uv.lock` 安装运行依赖和非 editable 项目包；最终镜像只复制安装环境，包含前端和 SQL 包资源，以 UID/GID 10001 运行。`.dockerignore` 采用允许列表，本机 `.venv`、行情、结果、Git、Node 依赖及测试产物不进入构建上下文。

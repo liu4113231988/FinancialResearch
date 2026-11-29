@@ -1,4 +1,7 @@
-# syntax=docker/dockerfile:1
+# 不使用 `# syntax=docker/dockerfile:1`。该指令会让 BuildKit 每次都去
+# docker.io 解析 docker/dockerfile:1 的最新 digest，`--pull=false` 也管不到，
+# 离线/弱网环境下会卡住几十秒。这里改用 dockerd 内置的 Dockerfile 前端：
+# RUN --mount=type=cache 需要 Docker 20.10+ 并开启 BuildKit（23+ 默认开启）。
 ARG PYTHON_IMAGE=python:3.14-slim-bookworm
 ARG UV_VERSION=0.13.10
 
