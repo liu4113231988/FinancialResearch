@@ -515,7 +515,7 @@ body{background:var(--bg)}
 /* ---------------- 2026-11-29：提亮研究台，并把预测回验弹层对齐主页面 ---------------- */
 /* 默认浅色研究台：以中性灰白为底，强调色保持克制；深色主题显式切换 */
 :root{--bg:#f4f7f9;--bg2:#e9eff3;--panel:#ffffff;--panel2:#f1f5f8;--line:#d8e1e8;--line2:#c2d0da;--fg:#17242d;--fg2:#425563;--fg3:#718592;--accent:#0f766e;--accent2:#9a6b2f;--up:#d93025;--down:#0f8a5f;--ok:#0f8a5f;--warn:#b8730a;--bad:#d93025;--shadow:0 10px 32px #1b2b3320}
-[data-theme="dark"]{--bg:#162128;--bg2:#1c2b33;--panel:#1e2e37;--panel2:#253841;--line:#344851;--line2:#465d66;--fg:#f1f5f3;--fg2:#c8d6d4;--fg3:#a4b9b9;--accent:#8fdcc4;--accent2:#dcc79a;--up:#ef4a4a;--down:#12b886;--ok:#4dcc9c;--warn:#e8b45f;--bad:#f07070;--shadow:0 30px 100px #0009}
+[data-theme="dark"]{--bg:#22353e;--bg2:#2a414c;--panel:#2e4650;--panel2:#36505b;--line:#445b65;--line2:#586e77;--fg:#eef4f1;--fg2:#c7d4d2;--fg3:#b2c5c1;--accent:#8fdcc4;--accent2:#dcc79a;--up:#ef4a4a;--down:#12b886;--ok:#4dcc9c;--warn:#e8b45f;--bad:#f07070;--shadow:0 30px 100px #0009}
 .topbar{background:#1a2b33}.logo{background:#2a4d45;border-color:#4f786a}
 .asset-nav button[aria-pressed=true]{background:#26423d}
 .search input,.search select,.market-toolbar input,.market-toolbar select,.add-asset-form input,.add-asset-form select,.dc-toolbar input,.dc-toolbar select,.dc-page-size select,.control-trigger,.control-date{background:#16262d}
@@ -602,3 +602,47 @@ html,body{background:var(--bg);color:var(--fg)}
 [data-theme="dark"] .theme-toggle:hover{background:#26423d;border-color:var(--accent)}
 
 @media(max-width:700px){.theme-toggle{padding:5px 9px;font-size:11px}}
+
+/* 2026-11-29 v2：深色研究台二次提亮。画布与各层表面整体上移一个色阶，
+   参考 GitHub Dark Dimmed / Notion 的柔和暗调，保留青绿品牌色与涨跌语义。
+   全部限定在 [data-theme="dark"]，浅色主题不受影响。 */
+[data-theme="dark"] .topbar{background:#243841}
+[data-theme="dark"] .logo{background:#2f564c;border-color:#547d6f}
+[data-theme="dark"] .asset-nav button[aria-pressed=true]{background:#2c4d44;border-color:var(--accent);color:var(--accent)}
+[data-theme="dark"] .theme-toggle{background:#263b45;color:var(--fg2)}
+[data-theme="dark"] .theme-toggle:hover{background:#31564c;border-color:var(--accent)}
+/* 输入/控件：内嵌一层 */
+[data-theme="dark"] .search input,[data-theme="dark"] .search select,[data-theme="dark"] .market-toolbar input,[data-theme="dark"] .market-toolbar select,[data-theme="dark"] .add-asset-form input,[data-theme="dark"] .add-asset-form select,[data-theme="dark"] .dc-toolbar input,[data-theme="dark"] .dc-toolbar select,[data-theme="dark"] .dc-page-size select,[data-theme="dark"] .control-trigger,[data-theme="dark"] .control-date{background:#263b45}
+[data-theme="dark"] .search input:hover{border-color:var(--line2)}
+[data-theme="dark"] .search input:focus{background:#243841;box-shadow:0 0 0 3px rgba(143,220,196,.18)}
+/* 容器面板统一到新色阶 */
+[data-theme="dark"] .market-toolbar,[data-theme="dark"] .market-view .kpis,[data-theme="dark"] .fund-settings,[data-theme="dark"] #dataCenter,[data-theme="dark"] #predictionLedger{background:#243841}
+[data-theme="dark"] #dataCenter,[data-theme="dark"] #predictionLedger{border-color:#536d75}
+[data-theme="dark"] #dataCenter::backdrop,[data-theme="dark"] #predictionLedger::backdrop{background:#0f1d24cc}
+/* 技术面区块 */
+[data-theme="dark"] .stock-technical{background:#243833;border-color:#4f7668}
+[data-theme="dark"] .technical-heading,[data-theme="dark"] .technical-metrics,[data-theme="dark"] .stock-forecasts,[data-theme="dark"] .forecast-block+article{border-color:#3d555c}
+[data-theme="dark"] .trend-badge{background:#2f5446;color:#a9d8bd}
+[data-theme="dark"] .technical-conflict{background:#3a3827;color:#dcc99f}
+/* 示例卡 / K线切换 / 空态编号 */
+[data-theme="dark"] .market-example{background:#243841}
+[data-theme="dark"] .market-example:hover{background:#2c4148}
+[data-theme="dark"] #marketChartType button[aria-pressed=true]{background:#2f544a;color:var(--accent)}
+[data-theme="dark"] .empty-number{color:#58727b}
+/* 浮层：下拉 / 日历 */
+[data-theme="dark"] .control-popover{background:#2c4045;border-color:#54766a}
+[data-theme="dark"] .select-option:hover,[data-theme="dark"] .select-option:focus,[data-theme="dark"] .control-calendar-button:hover,[data-theme="dark"] .calendar-heading button:hover,[data-theme="dark"] .calendar-footer button:hover{background:#2f4a42}
+[data-theme="dark"] .select-option[aria-selected=true]{background:#2a453c}
+[data-theme="dark"] .calendar-heading,[data-theme="dark"] .calendar-footer{border-color:#3d555c}
+[data-theme="dark"] .calendar-period{border-color:#3a5249}
+[data-theme="dark"] .control-trigger:hover,[data-theme="dark"] .control-date:hover{border-color:#5d8479}
+/* 状态徽标与反馈条：保留语义色，仅提亮底色 */
+[data-theme="dark"] .state-badge{background:#344950}
+[data-theme="dark"] .state-success{background:#2a5244}
+[data-theme="dark"] .state-error{background:#55442d}
+[data-theme="dark"] .state-running{background:#2b4754}
+[data-theme="dark"] .sync-feedback{background:#2a4640}
+[data-theme="dark"] .sync-feedback.is-error{background:#44392b}
+/* 行内代码统一到青绿系，替换初代遗留的蓝色 */
+[data-theme="dark"] .prose code,[data-theme="dark"] .lead code,[data-theme="dark"] .card .bd code,[data-theme="dark"] #mtip code{color:#9fd9c8}
+[data-theme="dark"] .btn.ghost:hover:not(:disabled){background:#31564c;border-color:#639a88}
