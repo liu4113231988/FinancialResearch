@@ -47,14 +47,14 @@ uv run --locked market-research --port 8877
 
 ```powershell
 docker build -t market-research:local .
-docker run -d --init --restart=always --name market-research -p 8877:8877 -v /market-research/data:/data market-research:1.0
+docker run -d --init --restart=always --name market-research -p 8877:8877 -v /market-research/data:/data market-research:local
 ```
 
 访问 `http://127.0.0.1:8877/`。镜像使用 Python 3.14，通过 `uv.lock` 安装运行依赖和非 editable 项目包；最终镜像只复制安装环境，包含前端和 SQL 包资源，以 UID/GID 10001 运行。`.dockerignore` 采用允许列表，本机 `.venv`、行情、结果、Git、Node 依赖及测试产物不进入构建上下文。
 
 > **安全边界**：默认以单用户模式运行（`FIL_ACCESS_CONTROL=off`，无登录/鉴权）。设置 `FIL_ACCESS_CONTROL=token` 并配置 `FIL_API_TOKENS` 后，业务接口要求 `Authorization: Bearer <token>` 或 `X-API-Key`；`/`、`/api/v1/health`、`/api/v1/ready`、`/api/v1/disclosure` 与静态资源始终公开（旧 `/api/*` 等价路径同样公开）。令牌模式是最小认证，尚无注册/登录、租户数据分区与按用户配额。无论是否开启认证，`-p 8877:8877` 都会把 API 发布到所有网卡；只在本机使用时请写 `-p 127.0.0.1:8877:8877`，确需局域网或公网访问时仍应放在带鉴权的反向代理之后。
 
-命名卷 `market-research-data` 挂载到 `/data`，行情数据库、队列和日志位于 `/data/output/data`，研究输出也保存在该卷中。容器首次运行创建独立数据，**不会自动导入本机已有行情**。若使用宿主目录代替命名卷，应确保该目录可由容器 UID/GID 10001 写入。停止/删除容器不会删除命名卷；备份或迁移 DuckDB 前先停止容器内所有写入进程。
+示例把宿主目录 `/market-research/data` 挂载到 `/data`；也可改用命名卷（把挂载参数换成 `-v market-research-data:/data`）。行情数据库、队列和日志位于 `/data/output/data`，研究输出也保存在该目录下。容器首次运行创建独立数据，**不会自动导入本机已有行情**。宿主目录需可由容器 UID/GID 10001 写入；停止/删除容器不会删除命名卷。备份或迁移 DuckDB 前先停止容器内所有写入进程。
 
 API 默认启动同容器 worker 和已添加资产同步调度，每日北京时间 18:30 同步；容器需保持运行，无需在容器中安装 Windows 定时任务。可用 `-e FIL_SYNC_TIME=19:00` 调整时间，或 `-e FIL_SYNC_ENABLED=0` 停用自动同步。容器停止会结束其所有进程，持久队列在重启后按租约规则恢复中断任务。
 
