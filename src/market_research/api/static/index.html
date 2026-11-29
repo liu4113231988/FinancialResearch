@@ -1,9 +1,12 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Market Research · 股票 · 基金 · 指数</title>
+<script>
+(function(){try{var t=localStorage.getItem('fil-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}catch(e){}})();
+</script>
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/static/favicon.ico" type="image/x-icon" sizes="16x16 32x32 48x48">
 <link rel="apple-touch-icon" href="/static/apple-touch-icon.png" sizes="180x180">
@@ -42,6 +45,7 @@
   <p><span class="status-dot" aria-hidden="true"></span> 个人市场研究 <span class="workspace-divider">/</span> <time id="workspaceDate"></time></p>
   <button class="data-center-toggle" id="openDataCenter" type="button" aria-haspopup="dialog"><span id="syncIndicator">读取同步状态…</span><span aria-hidden="true"> ↗</span></button>
   <button class="data-center-toggle" id="openPredictionLedger" type="button" aria-haspopup="dialog"><span>预测回验</span><span aria-hidden="true"> ↗</span></button>
+  <button class="theme-toggle" id="themeToggle" type="button" aria-label="切换深浅主题">深色</button>
 </div>
 
 <!-- 内容区顶部：工具栏在上、声明横幅在下，两者与视图共用同一内容宽度 -->

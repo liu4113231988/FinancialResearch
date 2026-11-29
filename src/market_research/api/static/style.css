@@ -513,7 +513,9 @@ body{background:var(--bg)}
 .disclosure-banner{padding:9px 16px;border:1px solid var(--accent2);border-radius:8px;background:var(--panel2);color:var(--fg2);font-size:12px;line-height:1.7}.disclosure-banner b{color:var(--accent2);margin-right:2px}
 
 /* ---------------- 2026-11-29：提亮研究台，并把预测回验弹层对齐主页面 ---------------- */
-:root{--bg:#162128;--bg2:#1c2b33;--panel:#1e2e37;--panel2:#253841;--line:#344851;--line2:#465d66;--fg:#f1f5f3;--fg2:#c8d6d4;--fg3:#a4b9b9;--accent:#8fdcc4;--accent2:#dcc79a;--ok:#4dcc9c;--warn:#e8b45f;--bad:#f07070}
+/* 默认浅色研究台：以中性灰白为底，强调色保持克制；深色主题显式切换 */
+:root{--bg:#f4f7f9;--bg2:#e9eff3;--panel:#ffffff;--panel2:#f1f5f8;--line:#d8e1e8;--line2:#c2d0da;--fg:#17242d;--fg2:#425563;--fg3:#718592;--accent:#0f766e;--accent2:#9a6b2f;--up:#d93025;--down:#0f8a5f;--ok:#0f8a5f;--warn:#b8730a;--bad:#d93025;--shadow:0 10px 32px #1b2b3320}
+[data-theme="dark"]{--bg:#162128;--bg2:#1c2b33;--panel:#1e2e37;--panel2:#253841;--line:#344851;--line2:#465d66;--fg:#f1f5f3;--fg2:#c8d6d4;--fg3:#a4b9b9;--accent:#8fdcc4;--accent2:#dcc79a;--up:#ef4a4a;--down:#12b886;--ok:#4dcc9c;--warn:#e8b45f;--bad:#f07070;--shadow:0 30px 100px #0009}
 .topbar{background:#1a2b33}.logo{background:#2a4d45;border-color:#4f786a}
 .asset-nav button[aria-pressed=true]{background:#26423d}
 .search input,.search select,.market-toolbar input,.market-toolbar select,.add-asset-form input,.add-asset-form select,.dc-toolbar input,.dc-toolbar select,.dc-page-size select,.control-trigger,.control-date{background:#16262d}
@@ -549,3 +551,54 @@ body{background:var(--bg)}
   .sync-overview>div:nth-child(4){padding-left:0;border-left:0}
   .sync-overview strong{font-size:24px}
 }
+
+/* ---------------- 浅色主题：覆盖深色主题遗留的硬编码颜色 ---------------- */
+[data-theme="light"]{color-scheme:light}
+[data-theme="dark"]{color-scheme:dark}
+html,body{background:var(--bg);color:var(--fg)}
+[data-theme="light"] .topbar{background:#ffffff;border-bottom:1px solid var(--line);box-shadow:0 1px 0 #ffffff80,0 6px 22px #1b2b330d}
+[data-theme="light"] .brand h1 b{color:var(--fg)}
+[data-theme="light"] .logo{background:linear-gradient(135deg,#0f766e,#9a6b2f);box-shadow:0 4px 14px #0f766e26}
+[data-theme="light"] .brand-tags span{background:#eef3f5}
+[data-theme="light"] .asset-nav button{color:var(--fg2)}
+[data-theme="light"] .asset-nav button[aria-pressed=true]{background:#e6f2ef;color:#0f766e}
+[data-theme="light"] .search input:hover, [data-theme="light"] .search select:hover{border-color:var(--accent)}
+[data-theme="light"] .search input:focus{background:#ffffff;box-shadow:0 0 0 3px #0f766e1f}
+[data-theme="light"] .btn.primary{color:#ffffff;box-shadow:0 3px 12px #0f766e26}
+[data-theme="light"] .btn.ghost{background:#ffffff}
+[data-theme="light"] .btn.ghost:hover:not(:disabled){background:#e6f2ef;border-color:#0f766e}
+[data-theme="light"] .market-toolbar, [data-theme="light"] .market-view .kpis, [data-theme="light"] .fund-settings, [data-theme="light"] .stock-technical{background:#ffffff}
+[data-theme="light"] .stock-technical{border-color:#cfe0da}
+[data-theme="light"] .market-toolbar input, [data-theme="light"] .market-toolbar select, [data-theme="light"] .add-asset-form input, [data-theme="light"] .add-asset-form select, [data-theme="light"] .dc-toolbar input, [data-theme="light"] .dc-toolbar select, [data-theme="light"] .dc-page-size select, [data-theme="light"] .control-trigger, [data-theme="light"] .control-date, [data-theme="light"] .search input{background:#ffffff}
+[data-theme="light"] .market-empty h3, [data-theme="light"] .technical-decision h4, [data-theme="light"] .market-result-head h2{color:var(--fg)}
+[data-theme="light"] .empty-number{color:#b9c8cf}
+[data-theme="light"] #dataCenter, [data-theme="light"] #predictionLedger{background:#ffffff;border-color:var(--line2);box-shadow:var(--shadow);color-scheme:light}
+[data-theme="light"] #dataCenter::backdrop, [data-theme="light"] #predictionLedger::backdrop{background:#16212880}
+[data-theme="light"] .control-popover{background:#ffffff;border-color:var(--line2);box-shadow:0 16px 44px #1b2b3326}
+[data-theme="light"] .select-option:hover, [data-theme="light"] .select-option:focus, [data-theme="light"] .control-calendar-button:hover, [data-theme="light"] .calendar-heading button:hover{background:#e6f2ef}
+[data-theme="light"] .select-option[aria-selected=true]{background:#dcefe9}
+[data-theme="light"] .state-badge{background:#e9eff2;color:var(--fg2)}
+[data-theme="light"] .state-success{background:#e0f2ea;color:#0b6b4f}
+[data-theme="light"] .state-error{background:#fbeacc;color:#8a5a0b}
+[data-theme="light"] .state-running{background:#e4eef7;color:#22577a}
+[data-theme="light"] .sync-feedback{background:#e7f3ef;color:var(--fg2)}
+[data-theme="light"] .sync-feedback.is-error{background:#fbeacc;color:#8a5a0b}
+[data-theme="light"] .technical-conflict{background:#fff4df;color:#7a5516}
+[data-theme="light"] .market-example{background:#ffffff}
+[data-theme="light"] .market-example:hover{background:#eef6f4}
+[data-theme="light"] #marketChartType button[aria-pressed=true]{background:#e6f2ef;color:#0f766e}
+[data-theme="light"] .trend-badge{background:#e0f2ea;color:#0b6b4f}
+[data-theme="light"] .calendar-day.is-selected, [data-theme="light"] .calendar-period.is-selected{color:#ffffff;background:#0f766e}
+[data-theme="light"] .calendar-period{border-color:#c2d0da}
+[data-theme="light"] .disclosure-banner{background:#f4f8f7}
+[data-theme="light"] .summary-box, [data-theme="light"] .note-box, [data-theme="light"] .insight-box{background:var(--panel2)}
+
+/* 顶栏主题切换 */
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:36px;padding:6px 12px;border:1px solid var(--line2);border-radius:6px;
+  background:#ffffff;color:var(--fg2);font-size:12px;line-height:1.4}
+.theme-toggle:hover{border-color:var(--accent);color:var(--accent);background:#eef6f4}
+[data-theme="dark"] .theme-toggle{background:#16262d;color:var(--fg2)}
+[data-theme="dark"] .theme-toggle:hover{background:#26423d;border-color:var(--accent)}
+
+@media(max-width:700px){.theme-toggle{padding:5px 9px;font-size:11px}}

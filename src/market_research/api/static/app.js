@@ -15,6 +15,21 @@ const S = {
   charts: {},         // echarts 实例缓存
 };
 
+// 主题在文档解析前由 index.html 的内联脚本写入 data-theme；图表色板随之切换，
+// 顶栏按钮保存偏好后重载页面，使所有 echarts 实例用新色板重建。
+const DARK_THEME = document.documentElement.dataset.theme === 'dark';
+(function initThemeToggle(){
+  const button = document.getElementById('themeToggle');
+  if (!button) return;
+  button.textContent = DARK_THEME ? '浅色' : '深色';
+  button.addEventListener('click', () => {
+    const next = DARK_THEME ? 'light' : 'dark';
+    try { localStorage.setItem('fil-theme', next); } catch (e) {}
+    document.documentElement.dataset.theme = next;
+    location.reload();
+  });
+})();
+
 const $ = (id) => document.getElementById(id);
 const fmtPct = (v, d = 2) => (v === null || v === undefined || Number.isNaN(v))
   ? '—' : (v * 100).toFixed(d) + '%';
@@ -34,8 +49,10 @@ function escapeHtml(s) {
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
-// A股习惯：涨红跌绿
-const UP = '#ef4a4a', DOWN = '#12b886', FLAT = '#8b98ab';
+// A股习惯：涨红跌绿（浅色主题降低饱和度以保证可读性）
+const UP = DARK_THEME ? '#ef4a4a' : '#d93025';
+const DOWN = DARK_THEME ? '#12b886' : '#0f8a5f';
+const FLAT = DARK_THEME ? '#8b98ab' : '#718592';
 const colOf = (v) => v > 0 ? UP : v < 0 ? DOWN : FLAT;
 
 // ============================================================ 指标词典
@@ -1677,13 +1694,25 @@ function chart(id, opt) {
   S.charts[id] = c;
   return c;
 }
-const AX = {
+const AX = DARK_THEME ? {
   axisLine: { lineStyle: { color: '#2f3b4d' } },
   axisLabel: { color: '#6f7f96', fontSize: 10.5 },
   splitLine: { lineStyle: { color: 'rgba(35,45,59,.55)' } },
+} : {
+  axisLine: { lineStyle: { color: '#c2d0da' } },
+  axisLabel: { color: '#718592', fontSize: 10.5 },
+  splitLine: { lineStyle: { color: '#e4ebf0' } },
 };
-const PAL = ['#4a9eff', '#7c5cff', '#12b886', '#f0a020', '#ef4a4a',
-  '#00c2d1', '#e857a6', '#8bc34a'];
+const TIP_BG = DARK_THEME ? '#1b2431' : '#ffffff';
+const TIP_BORDER = DARK_THEME ? '#2f3b4d' : '#c2d0da';
+const TIP_FG = DARK_THEME ? '#e6edf6' : '#17242d';
+const HEAT = DARK_THEME ? ['#12b886', '#0f8f68', '#1b2431', '#c0392b', '#ef4a4a'] : ['#0f8a5f', '#8bbfa8', '#f4f7f9', '#e5a49e', '#d93025'];
+const HEAT2 = DARK_THEME ? ['#12b886', '#1b2431', '#ef4a4a'] : ['#0f8a5f', '#f4f7f9', '#d93025'];
+const HEAT_BG = DARK_THEME ? '#0d1117' : '#ffffff';
+const HEAT_EMP = DARK_THEME ? '#e6edf6' : '#17242d';
+const PAL = DARK_THEME
+  ? ['#4a9eff', '#7c5cff', '#12b886', '#f0a020', '#ef4a4a', '#00c2d1', '#e857a6', '#8bc34a']
+  : ['#1769aa', '#6f4bb5', '#0f8a5f', '#b8730a', '#d93025', '#007f8c', '#b53977', '#5d8a2e'];
 
 // ============================================================ 趋势状态（描述性）
 // ★ 定位：这是**形态描述**，不是买卖建议、不产出任何持仓含义。
@@ -1841,8 +1870,8 @@ function drawCurve(m) {
                               : ['基金净值', '合成基准'];
   chart('chartCurve', {
     grid: { left: 52, right: hasAlpha ? 58 : 18, top: 18, bottom: 34 },
-    tooltip: { trigger: 'axis', backgroundColor: '#1b2431', borderColor: '#2f3b4d',
-      textStyle: { color: '#e6edf6', fontSize: 12 } },
+    tooltip: { trigger: 'axis', backgroundColor: TIP_BG, borderColor: TIP_BORDER,
+      textStyle: { color: TIP_FG, fontSize: 12 } },
     legend: { data: legendData, textStyle: { color: '#a9b6c8', fontSize: 11 },
       top: 0, itemWidth: 16, itemHeight: 8 },
     xAxis: { type: 'category', data: d.dates, ...AX, axisLabel: { ...AX.axisLabel, hideOverlap: true } },
@@ -1855,7 +1884,7 @@ function drawCurve(m) {
       }] : []),
     ],
     dataZoom: [{ type: 'inside' }, { type: 'slider', height: 15, bottom: 4,
-      borderColor: '#2f3b4d', fillerColor: 'rgba(74,158,255,.12)',
+      borderColor: TIP_BORDER, fillerColor: 'rgba(74,158,255,.12)',
       handleStyle: { color: '#4a9eff' }, textStyle: { color: '#6f7f96', fontSize: 9 } }],
     series: [
       { name: '基金净值', type: 'line', data: d.fund, showSymbol: false,
@@ -1890,13 +1919,13 @@ function drawResid(m) {
   const d = m.residual;
   chart('chartResid', {
     grid: { left: 52, right: 18, top: 18, bottom: 34 },
-    tooltip: { trigger: 'axis', backgroundColor: '#1b2431', borderColor: '#2f3b4d',
-      textStyle: { color: '#e6edf6', fontSize: 12 },
+    tooltip: { trigger: 'axis', backgroundColor: TIP_BG, borderColor: TIP_BORDER,
+      textStyle: { color: TIP_FG, fontSize: 12 },
       valueFormatter: v => (v === null ? '—' : Number(v).toFixed(4)) },
     xAxis: { type: 'category', data: d.dates, ...AX, axisLabel: { ...AX.axisLabel, hideOverlap: true } },
     yAxis: { type: 'value', ...AX, axisLabel: { ...AX.axisLabel, formatter: v => v.toFixed(2) } },
     dataZoom: [{ type: 'inside' }, { type: 'slider', height: 15, bottom: 4,
-      borderColor: '#2f3b4d', fillerColor: 'rgba(124,92,255,.12)',
+      borderColor: TIP_BORDER, fillerColor: 'rgba(124,92,255,.12)',
       handleStyle: { color: '#7c5cff' }, textStyle: { color: '#6f7f96', fontSize: 9 } }],
     series: [{
       type: 'bar', data: (d.value || []).map(v =>
@@ -1918,15 +1947,15 @@ function drawWHist(m) {
   }
   chart('chartWHist', {
     grid: { left: 52, right: 18, top: 34, bottom: 34 },
-    tooltip: { trigger: 'axis', backgroundColor: '#1b2431', borderColor: '#2f3b4d',
-      textStyle: { color: '#e6edf6', fontSize: 12 },
+    tooltip: { trigger: 'axis', backgroundColor: TIP_BG, borderColor: TIP_BORDER,
+      textStyle: { color: TIP_FG, fontSize: 12 },
       valueFormatter: v => (v === null ? '—' : (v * 100).toFixed(1) + '%') },
     legend: { data: h.assets, textStyle: { color: '#a9b6c8', fontSize: 10.5 },
       top: 0, itemWidth: 13, itemHeight: 7, type: 'scroll' },
     xAxis: { type: 'category', data: h.dates, ...AX, axisLabel: { ...AX.axisLabel, hideOverlap: true } },
     yAxis: { type: 'value', ...AX, axisLabel: { ...AX.axisLabel, formatter: v => (v * 100).toFixed(0) + '%' } },
     dataZoom: [{ type: 'inside' }, { type: 'slider', height: 15, bottom: 4,
-      borderColor: '#2f3b4d', fillerColor: 'rgba(74,158,255,.12)',
+      borderColor: TIP_BORDER, fillerColor: 'rgba(74,158,255,.12)',
       handleStyle: { color: '#4a9eff' }, textStyle: { color: '#6f7f96', fontSize: 9 } }],
     series: h.assets.map((a, i) => ({
       name: a, type: 'line', stack: 'w', areaStyle: { opacity: 0.68 },
@@ -1948,7 +1977,7 @@ function drawWeights(m) {
   chart('chartWeights', {
     grid: { left: 92, right: 62, top: 10, bottom: 24 },
     tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' },
-      backgroundColor: '#1b2431', borderColor: '#2f3b4d', textStyle: { color: '#e6edf6', fontSize: 12 },
+      backgroundColor: TIP_BG, borderColor: TIP_BORDER, textStyle: { color: TIP_FG, fontSize: 12 },
       valueFormatter: v => (v === null ? '—' : (v * 100).toFixed(2) + '%') },
     xAxis: { type: 'value', ...AX, axisLabel: { ...AX.axisLabel, formatter: v => (v * 100).toFixed(0) + '%' } },
     yAxis: { type: 'category', data: arr.map(x => x.name), ...AX,
@@ -2050,13 +2079,13 @@ function renderNav() {
   const n = S.result.nav;
   chart('chartNav', {
     grid: { left: 56, right: 18, top: 14, bottom: 34 },
-    tooltip: { trigger: 'axis', backgroundColor: '#1b2431', borderColor: '#2f3b4d',
-      textStyle: { color: '#e6edf6', fontSize: 12 },
+    tooltip: { trigger: 'axis', backgroundColor: TIP_BG, borderColor: TIP_BORDER,
+      textStyle: { color: TIP_FG, fontSize: 12 },
       valueFormatter: v => (v === null ? '—' : Number(v).toFixed(4)) },
     xAxis: { type: 'category', data: n.dates, ...AX, axisLabel: { ...AX.axisLabel, hideOverlap: true } },
     yAxis: { type: 'value', scale: true, ...AX, axisLabel: { ...AX.axisLabel, formatter: v => v.toFixed(2) } },
     dataZoom: [{ type: 'inside' }, { type: 'slider', height: 15, bottom: 4,
-      borderColor: '#2f3b4d', fillerColor: 'rgba(74,158,255,.12)',
+      borderColor: TIP_BORDER, fillerColor: 'rgba(74,158,255,.12)',
       handleStyle: { color: '#4a9eff' }, textStyle: { color: '#6f7f96', fontSize: 9 } }],
     series: [{
       type: 'line', data: n.nav, showSymbol: false,
@@ -2072,8 +2101,8 @@ function renderNav() {
 
   chart('chartDD', {
     grid: { left: 56, right: 18, top: 14, bottom: 30 },
-    tooltip: { trigger: 'axis', backgroundColor: '#1b2431', borderColor: '#2f3b4d',
-      textStyle: { color: '#e6edf6', fontSize: 12 }, valueFormatter: v => v == null ? '—' : (v * 100).toFixed(2) + '%' },
+    tooltip: { trigger: 'axis', backgroundColor: TIP_BG, borderColor: TIP_BORDER,
+      textStyle: { color: TIP_FG, fontSize: 12 }, valueFormatter: v => v == null ? '—' : (v * 100).toFixed(2) + '%' },
     xAxis: { type: 'category', data: n.dates, ...AX, axisLabel: { ...AX.axisLabel, hideOverlap: true } },
     yAxis: { type: 'value', ...AX, axisLabel: { ...AX.axisLabel, formatter: v => (v * 100).toFixed(0) + '%' } },
     series: [{ type: 'line', data: n.drawdown, showSymbol: false,
@@ -2083,8 +2112,8 @@ function renderNav() {
 
   chart('chartVol', {
     grid: { left: 56, right: 18, top: 14, bottom: 30 },
-    tooltip: { trigger: 'axis', backgroundColor: '#1b2431', borderColor: '#2f3b4d',
-      textStyle: { color: '#e6edf6', fontSize: 12 }, valueFormatter: v => v == null ? '—' : (v * 100).toFixed(1) + '%' },
+    tooltip: { trigger: 'axis', backgroundColor: TIP_BG, borderColor: TIP_BORDER,
+      textStyle: { color: TIP_FG, fontSize: 12 }, valueFormatter: v => v == null ? '—' : (v * 100).toFixed(1) + '%' },
     xAxis: { type: 'category', data: n.dates, ...AX, axisLabel: { ...AX.axisLabel, hideOverlap: true } },
     yAxis: { type: 'value', ...AX, axisLabel: { ...AX.axisLabel, formatter: v => (v * 100).toFixed(0) + '%' } },
     series: [{ type: 'line', data: n.vol60, showSymbol: false,
@@ -2163,8 +2192,8 @@ function drawMonthly(monthly, years) {
   });
   chart('chartMonthly', {
     grid: { left: 52, right: 18, top: 12, bottom: 46 },
-    tooltip: { position: 'top', backgroundColor: '#1b2431', borderColor: '#2f3b4d',
-      textStyle: { color: '#e6edf6', fontSize: 12 },
+    tooltip: { position: 'top', backgroundColor: TIP_BG, borderColor: TIP_BORDER,
+      textStyle: { color: TIP_FG, fontSize: 12 },
       formatter: p => {
         const m = String(p.value[0] + 1).padStart(2, '0');
         const head = `${escapeHtml(yearsR[p.value[1]])}-${m}`;
@@ -2178,11 +2207,11 @@ function drawMonthly(monthly, years) {
     visualMap: { min: -25, max: 25, calculable: false, orient: 'horizontal',
       left: 'center', bottom: 4, itemHeight: 90, itemWidth: 12,
       textStyle: { color: '#6f7f96', fontSize: 10 },
-      inRange: { color: ['#12b886', '#0f8f68', '#1b2431', '#c0392b', '#ef4a4a'] } },
+      inRange: { color: HEAT } },
     series: [{ type: 'heatmap', data,
       label: { show: true, fontSize: 9.5, color: '#dbe4f0',
         formatter: p => p.value[2] === '-' ? '' : p.value[2].toFixed(1) },
-      itemStyle: { borderColor: '#0d1117', borderWidth: 1.5 } }]
+      itemStyle: { borderColor: HEAT_BG, borderWidth: 1.5 } }]
   });
 }
 
@@ -2194,7 +2223,7 @@ function renderCorr() {
   chart('chartCorrBar', {
     grid: { left: 96, right: 58, top: 10, bottom: 24 },
     tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' },
-      backgroundColor: '#1b2431', borderColor: '#2f3b4d', textStyle: { color: '#e6edf6', fontSize: 12 },
+      backgroundColor: TIP_BG, borderColor: TIP_BORDER, textStyle: { color: TIP_FG, fontSize: 12 },
       formatter: p => {
         const r = top[p[0].dataIndex];
         return `<b>${escapeHtml(r.name)}</b><br/>${escapeHtml(r.layer)}<br/>相关系数 ${fmtSign(r.corr, 4)}`;
@@ -2213,8 +2242,8 @@ function renderCorr() {
   const L = c.layers.slice();
   chart('chartLayer', {
     grid: { left: 96, right: 58, top: 10, bottom: 24 },
-    tooltip: { trigger: 'axis', backgroundColor: '#1b2431', borderColor: '#2f3b4d',
-      textStyle: { color: '#e6edf6', fontSize: 12 },
+    tooltip: { trigger: 'axis', backgroundColor: TIP_BG, borderColor: TIP_BORDER,
+      textStyle: { color: TIP_FG, fontSize: 12 },
       formatter: p => { const r = L[p[0].dataIndex];
         return `<b>${escapeHtml(r.layer)}</b><br/>包含 ${r.n} 个指数<br/>平均相关 ${fmtSign(r.avg_corr, 3)}`; } },
     xAxis: { type: 'value', min: -1, max: 1, ...AX },
@@ -2249,8 +2278,8 @@ function drawMatrix(mx) {
   }));
   chart('chartMatrix', {
     grid: { left: 118, right: 18, top: 8, bottom: 92 },
-    tooltip: { position: 'top', backgroundColor: '#1b2431', borderColor: '#2f3b4d',
-      textStyle: { color: '#e6edf6', fontSize: 12 },
+    tooltip: { position: 'top', backgroundColor: TIP_BG, borderColor: TIP_BORDER,
+      textStyle: { color: TIP_FG, fontSize: 12 },
       formatter: p => `${escapeHtml(mx.rows[p.value[1]])} × ${escapeHtml(mx.cols[p.value[0]])}<br/><b>${fmtSign(p.value[2], 3)}</b>` },
     xAxis: { type: 'category', data: mx.cols, ...AX,
       axisLabel: { ...AX.axisLabel, rotate: 52, fontSize: 9.5, interval: 0 } },
@@ -2259,12 +2288,12 @@ function drawMatrix(mx) {
     visualMap: { min: -1, max: 1, calculable: true, orient: 'horizontal',
       left: 'center', bottom: 4, itemWidth: 11, itemHeight: 110,
       textStyle: { color: '#6f7f96', fontSize: 10 },
-      inRange: { color: ['#12b886', '#1b2431', '#ef4a4a'] } },
+      inRange: { color: HEAT2 } },
     series: [{ type: 'heatmap', data,
       label: { show: true, fontSize: 8.5, color: '#c8d3e2',
         formatter: p => p.value[2].toFixed(2) },
-      itemStyle: { borderColor: '#0d1117', borderWidth: 1 },
-      emphasis: { itemStyle: { borderColor: '#e6edf6', borderWidth: 1.5 } } }]
+      itemStyle: { borderColor: HEAT_BG, borderWidth: 1 },
+      emphasis: { itemStyle: { borderColor: HEAT_EMP, borderWidth: 1.5 } } }]
   });
 }
 
@@ -2277,15 +2306,15 @@ function drawRollCorr(roll) {
   }
   chart('chartRollCorr', {
     grid: { left: 56, right: 18, top: 34, bottom: 34 },
-    tooltip: { trigger: 'axis', backgroundColor: '#1b2431', borderColor: '#2f3b4d',
-      textStyle: { color: '#e6edf6', fontSize: 12 } },
+    tooltip: { trigger: 'axis', backgroundColor: TIP_BG, borderColor: TIP_BORDER,
+      textStyle: { color: TIP_FG, fontSize: 12 } },
     legend: { data: keys, textStyle: { color: '#a9b6c8', fontSize: 10.5 },
       top: 0, itemWidth: 14, itemHeight: 7, type: 'scroll' },
     xAxis: { type: 'category', data: roll[keys[0]].dates, ...AX,
       axisLabel: { ...AX.axisLabel, hideOverlap: true } },
     yAxis: { type: 'value', min: -1, max: 1, ...AX },
     dataZoom: [{ type: 'inside' }, { type: 'slider', height: 14, bottom: 4,
-      borderColor: '#2f3b4d', fillerColor: 'rgba(74,158,255,.12)',
+      borderColor: TIP_BORDER, fillerColor: 'rgba(74,158,255,.12)',
       handleStyle: { color: '#4a9eff' }, textStyle: { color: '#6f7f96', fontSize: 9 } }],
     series: keys.map((k, i) => ({
       name: k, type: 'line', showSymbol: false,
@@ -2655,8 +2684,8 @@ function drawBtEquity(p) {
   const keys = Object.keys(p.equity.series);
   chart('btChartEquity', {
     grid: { left: 52, right: 18, top: 32, bottom: 34 },
-    tooltip: { trigger: 'axis', backgroundColor: '#1b2431', borderColor: '#2f3b4d',
-      textStyle: { color: '#e6edf6', fontSize: 12 },
+    tooltip: { trigger: 'axis', backgroundColor: TIP_BG, borderColor: TIP_BORDER,
+      textStyle: { color: TIP_FG, fontSize: 12 },
       valueFormatter: v => (v === null ? '—' : Number(v).toFixed(4)) },
     legend: { data: keys, textStyle: { color: '#a9b6c8', fontSize: 10.5 },
       top: 0, itemWidth: 15, itemHeight: 8, type: 'scroll' },
@@ -2665,7 +2694,7 @@ function drawBtEquity(p) {
     yAxis: { type: 'value', scale: true, ...AX,
       axisLabel: { ...AX.axisLabel, formatter: v => v.toFixed(2) } },
     dataZoom: [{ type: 'inside' }, { type: 'slider', height: 15, bottom: 4,
-      borderColor: '#2f3b4d', fillerColor: 'rgba(74,158,255,.12)',
+      borderColor: TIP_BORDER, fillerColor: 'rgba(74,158,255,.12)',
       handleStyle: { color: '#4a9eff' }, textStyle: { color: '#6f7f96', fontSize: 9 } }],
     series: keys.map(k => ({
       name: k, type: 'line', data: p.equity.series[k], showSymbol: false,
@@ -2681,8 +2710,8 @@ function drawBtHealth(p) {
   const h = p.health, th = p.meta.thresholds;
   chart('btChartHealth', {
     grid: { left: 52, right: 46, top: 32, bottom: 30 },
-    tooltip: { trigger: 'axis', backgroundColor: '#1b2431', borderColor: '#2f3b4d',
-      textStyle: { color: '#e6edf6', fontSize: 12 } },
+    tooltip: { trigger: 'axis', backgroundColor: TIP_BG, borderColor: TIP_BORDER,
+      textStyle: { color: TIP_FG, fontSize: 12 } },
     legend: { data: ['健康分', '持仓'], textStyle: { color: '#a9b6c8', fontSize: 11 },
       top: 0, itemWidth: 15, itemHeight: 8 },
     xAxis: { type: 'category', data: h.dates, ...AX,

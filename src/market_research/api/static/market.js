@@ -157,14 +157,25 @@ window.MarketApp = (() => {
       setBusy(!!activeTask);
     }
   }
+  const DARK_THEME = document.documentElement.dataset.theme === 'dark';
+  const CHART_COLORS = DARK_THEME ? ['#71afff', '#d5b76d', '#a1b0c6', '#55bfa4'] : ['#1769aa', '#b8730a', '#718592', '#0f8a5f'];
+  const CHART_FG = DARK_THEME ? '#8796ab' : '#718592';
+  const CHART_LINE = DARK_THEME ? '#2f3b4d' : '#c2d0da';
+  const CHART_SPLIT = DARK_THEME ? '#232d3b' : '#e4ebf0';
+  const TIP_BG = DARK_THEME ? '#1b2431' : '#ffffff';
+  const TIP_BORDER = DARK_THEME ? '#2f3b4d' : '#c2d0da';
+  const TIP_FG = DARK_THEME ? '#e6edf6' : '#17242d';
+  const CANDLE_UP = DARK_THEME ? '#ef4a4a' : '#d93025';
+  const CANDLE_DOWN = DARK_THEME ? '#12b886' : '#0f8a5f';
   function plot(id, dates, series, percent = false, extra = {}) {
     if (!charts.has(id)) charts.set(id, echarts.init(el(id)));
-    charts.get(id).setOption({ animation: false, color: ['#71afff', '#d5b76d', '#a1b0c6', '#55bfa4'],
-      backgroundColor: 'transparent', tooltip: {trigger: 'axis'}, legend: {textStyle: {color: '#a9b6c8'}, top: 0},
+    charts.get(id).setOption({ animation: false, color: CHART_COLORS,
+      backgroundColor: 'transparent', tooltip: {trigger: 'axis', backgroundColor: TIP_BG, borderColor: TIP_BORDER, textStyle: {color: TIP_FG, fontSize: 12}},
+      legend: {textStyle: {color: CHART_FG}, top: 0},
       grid: {left: 65, right: 22, top: 38, bottom: 60},
-      xAxis: {type: 'category', data: dates, boundaryGap: true, axisLabel: {color: '#8796ab'}, axisLine: {lineStyle: {color: '#2f3b4d'}}},
-      yAxis: {type: 'value', scale: true, axisLabel: {color: '#8796ab', formatter: percent ? v => (v * 100).toFixed(0) + '%' : undefined}, splitLine: {lineStyle: {color: '#232d3b'}}},
-      dataZoom: [{type: 'inside'}, {type: 'slider', height: 16, bottom: 6, borderColor: '#2f3b4d'}], series, ...extra }, true);
+      xAxis: {type: 'category', data: dates, boundaryGap: true, axisLabel: {color: CHART_FG}, axisLine: {lineStyle: {color: CHART_LINE}}},
+      yAxis: {type: 'value', scale: true, axisLabel: {color: CHART_FG, formatter: percent ? v => (v * 100).toFixed(0) + '%' : undefined}, splitLine: {lineStyle: {color: CHART_SPLIT}}},
+      dataZoom: [{type: 'inside'}, {type: 'slider', height: 16, bottom: 6, borderColor: CHART_LINE}], series, ...extra }, true);
   }
   const line = (name, data, extra = {}) => ({name, type: 'line', data, symbol: 'none', connectNulls: false, ...extra});
   function price() {
@@ -172,7 +183,7 @@ window.MarketApp = (() => {
     document.querySelectorAll('[data-chart]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.chart === chartType)));
     const technical = result.technical;
     const markers = technical ? technical.signals.map(signal => ({name: signal.type === 'buy' ? '关注' : '警戒', coord:[signal.date,signal.close], value:signal.type === 'buy' ? '关' : '警', itemStyle:{color:signal.type === 'buy' ? '#c88869' : '#558d7e'}})) : [];
-    const base = chartType === 'line' ? line('收盘', s.close) : {name: '日线', type: 'candlestick', data: s.candles, itemStyle: {color: '#ef4a4a', color0: '#12b886', borderColor: '#ef4a4a', borderColor0: '#12b886'}};
+    const base = chartType === 'line' ? line('收盘', s.close) : {name: '日线', type: 'candlestick', data: s.candles, itemStyle: {color: CANDLE_UP, color0: CANDLE_DOWN, borderColor: CANDLE_UP, borderColor0: CANDLE_DOWN}};
     base.markPoint = {symbol:'pin',symbolSize:30,data:markers,label:{fontSize:10}};
     const bands = [];
     if (technical) {

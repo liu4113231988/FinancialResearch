@@ -52,7 +52,7 @@ class IconAssetTests(unittest.TestCase):
 
     def test_manifest_icons_are_real_files(self):
         manifest = self.client.get("/site.webmanifest").json()
-        self.assertEqual(manifest["theme_color"], "#0d1117")
+        self.assertEqual(manifest["theme_color"], "#ffffff")
         sources = {icon["src"] for icon in manifest["icons"]}
         self.assertIn("/static/icon-192.png", sources)
         self.assertIn("/static/icon-512.png", sources)
